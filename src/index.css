@@ -74,7 +74,14 @@ textarea {
 
 .app-main {
   flex: 1 0 auto;
-  padding-bottom: 4.5rem;
+  padding-bottom: 5rem;
+}
+
+@media (max-width: 640px) {
+  .app-main {
+    min-height: 58dvh;
+    padding-bottom: 5.5rem;
+  }
 }
 
 /* Header — crisp white editorial bar matching civictech.ph */
@@ -180,16 +187,24 @@ textarea {
     order: 3;
     width: 100%;
     margin-left: 0;
-    justify-content: space-between;
-    gap: 6px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 16px;
     border-top: 1px solid var(--rule);
-    padding-top: 6px;
+    padding: 6px 2px 0;
+  }
+  .site-nav::-webkit-scrollbar {
+    display: none;
   }
   .site-nav-link {
-    flex: 1 1 auto;
-    justify-content: center;
+    flex: 0 0 auto;
+    white-space: nowrap;
     min-height: 40px;
     font-size: 14px;
+    padding: 8px 4px;
   }
 }
 
