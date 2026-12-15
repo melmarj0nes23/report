@@ -22,14 +22,12 @@
       "migrations_dir": "db/migrations"
     }
   ],
-  // Uncomment r2_buckets when deploying to the production Cloudflare account with R2 enabled.
-  // Without R2, media uploads automatically fall back to chunked D1 storage (media_blobs).
-  // "r2_buckets": [
-  //   {
-  //     "binding": "UPLOADS",
-  //     "bucket_name": "report-civictech-uploads"
-  //   }
-  // ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "report-civictech-uploads"
+    }
+  ],
   "dev": {
     "ip": "127.0.0.1",
     "port": 5564

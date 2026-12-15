@@ -145,6 +145,11 @@ export async function requireLguScope(request: Request, env: Env): Promise<LguSc
     throw new RequestError('Authentication required. Please sign in to access the LGU Worklist.', 401);
   }
 
+  const issuer = (env.CLERK_ISSUER || '').trim().replace(/\/+$/, '');
+  if (!issuer || !issuer.startsWith('https://')) {
+    throw new RequestError('Server auth misconfigured: CLERK_ISSUER is missing.', 503);
+  }
+
   const claims = await verifyClerkJwt(bearer, env);
   if (!claims || !claims.sub) {
     throw new RequestError('Invalid or expired session token.', 401);
