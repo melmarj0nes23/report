@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <rect width="640" height="400" fill="#0f172a"/>
+  <rect y="280" width="640" height="120" fill="#1e293b"/>
+  <rect x="190" y="90" width="10" height="200" fill="#475569"/>
+  <path d="M195 95 L260 95" stroke="#475569" stroke-width="8" stroke-linecap="round"/>
+  <rect x="250" y="88" width="28" height="14" rx="4" fill="#334155"/>
+  <line x1="255" y1="80" x2="275" y2="110" stroke="#ef4444" stroke-width="4"/>
+  <line x1="275" y1="80" x2="255" y2="110" stroke="#ef4444" stroke-width="4"/>
+  <rect x="24" y="24" width="180" height="36" rx="18" fill="#ef4444"/>
+  <text x="114" y="47" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">BEFORE • LAMP OUT</text>
+  <text x="320" y="365" font-family="system-ui, sans-serif" font-size="15" fill="#94a3b8" text-anchor="middle">Commonwealth Ave Overpass — 3 Streetlights Out</text>
+</svg>

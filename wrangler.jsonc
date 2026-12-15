@@ -1,0 +1,61 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "report-civictech-ph",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api",
+      "/api/*",
+      "/media/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "report-civictech-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  // Uncomment r2_buckets when deploying to the production Cloudflare account with R2 enabled.
+  // Without R2, media uploads automatically fall back to chunked D1 storage (media_blobs).
+  // "r2_buckets": [
+  //   {
+  //     "binding": "UPLOADS",
+  //     "bucket_name": "report-civictech-uploads"
+  //   }
+  // ],
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 5564
+  },
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "vars": {
+    "SITE_URL": "https://report.civictech.ph",
+    "CLERK_AUTHORIZED_PARTIES": "https://report.civictech.ph,http://127.0.0.1:5165,http://localhost:5165"
+  },
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "20977201",
+      "simple": { "limit": 180, "period": 60 }
+    },
+    {
+      "name": "FORM_RATE_LIMITER",
+      "namespace_id": "20977202",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    {
+      "name": "USER_RATE_LIMITER",
+      "namespace_id": "20977203",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ]
+}

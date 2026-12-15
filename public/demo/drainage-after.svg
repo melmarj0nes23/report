@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <rect width="640" height="400" fill="#334155"/>
+  <rect y="220" width="640" height="180" fill="#475569"/>
+  <rect x="120" y="250" width="400" height="60" rx="8" fill="#0f172a"/>
+  <rect x="128" y="268" width="384" height="24" rx="4" fill="#38bdf8" opacity="0.7"/>
+  <rect x="24" y="24" width="210" height="36" rx="18" fill="#16a34a"/>
+  <text x="129" y="47" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">RESOLVED • CLEARED</text>
+  <text x="320" y="382" font-family="system-ui, sans-serif" font-size="15" fill="#e2e8f0" text-anchor="middle">Silt &amp; Debris Removed — Free Flow Restored</text>
+</svg>
