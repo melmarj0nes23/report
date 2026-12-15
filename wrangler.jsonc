@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "report-civictech-ph",
+  "name": "report",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "report-civictech-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "3912161b-bbe2-4b96-8ada-91b8a7a91ccc",
       "migrations_dir": "db/migrations"
     }
   ],
