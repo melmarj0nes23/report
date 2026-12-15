@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/react';
-import { CheckCircle2, Camera, MapPin, MessageSquarePlus, Search } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Camera, MapPin, MessageSquarePlus, Search } from 'lucide-react';
 import {
   CATEGORIES,
   categoryLabel,
@@ -44,6 +44,7 @@ export function WorklistPage({ config, demoOfficerId, initialBarangayFilter }: W
   const [error, setError] = useState('');
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [detail, setDetail] = useState<{ ticket: TicketRecord; media: TicketMedia[]; events: TicketEvent[] } | null>(null);
   const [remark, setRemark] = useState('');
   const [resolutionNote, setResolutionNote] = useState('');
@@ -251,7 +252,10 @@ export function WorklistPage({ config, demoOfficerId, initialBarangayFilter }: W
 
       <div className="worklist-layout">
         {/* Left: Ticket List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+        <div
+          className={mobileShowDetail ? 'worklist-hidden-mobile' : ''}
+          style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}
+        >
           {loading ? (
             <div className="card">Loading tickets…</div>
           ) : tickets.length === 0 ? (
@@ -265,7 +269,11 @@ export function WorklistPage({ config, demoOfficerId, initialBarangayFilter }: W
                 <div
                   key={t.id}
                   className={`ticket-row ${selectedId === t.id ? 'active' : ''}`}
-                  onClick={() => setSelectedId(t.id)}
+                  onClick={() => {
+                    setSelectedId(t.id);
+                    setMobileShowDetail(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
                     <span style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--brand)' }}>
@@ -295,7 +303,15 @@ export function WorklistPage({ config, demoOfficerId, initialBarangayFilter }: W
         </div>
 
         {/* Right: Ticket Detail & Workflow Actions */}
-        <div>
+        <div className={!mobileShowDetail ? 'worklist-hidden-mobile' : ''}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm worklist-mobile-back"
+            onClick={() => setMobileShowDetail(false)}
+          >
+            <ArrowLeft size={15} />
+            Back to Worklist
+          </button>
           {detail ? (
             <div className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.6rem' }}>

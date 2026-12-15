@@ -15,6 +15,14 @@ import {
   handleLguUpdateTicket,
   handleLguWorklist,
 } from './routes/lgu';
+import {
+  handleAddAllowlist,
+  handleDeleteAllowlist,
+  handleLguMe,
+  handleListAllowlist,
+  handleListRoles,
+  handleUpdateRole,
+} from './routes/admin';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -61,6 +69,29 @@ export default {
         if (path.startsWith('/api/lgu/')) {
           const scope = await requireLguScope(request, env);
           await checkRateLimit(env.USER_RATE_LIMITER, `user:${scope.userId}`);
+
+          if (path === '/api/lgu/me' && request.method === 'GET') {
+            return await handleLguMe(scope);
+          }
+
+          if (path === '/api/lgu/admin/users') {
+            if (request.method === 'GET') return await handleListAllowlist(env, scope);
+            if (request.method === 'POST') return await handleAddAllowlist(request, env, scope);
+          }
+
+          const deleteAllowMatch = /^\/api\/lgu\/admin\/users\/([^/]+)$/.exec(path);
+          if (deleteAllowMatch && request.method === 'DELETE') {
+            return await handleDeleteAllowlist(env, scope, deleteAllowMatch[1]);
+          }
+
+          if (path === '/api/lgu/admin/roles' && request.method === 'GET') {
+            return await handleListRoles(env, scope);
+          }
+
+          const updateRoleMatch = /^\/api\/lgu\/admin\/roles\/([^/]+)$/.exec(path);
+          if (updateRoleMatch && request.method === 'PATCH') {
+            return await handleUpdateRole(request, env, scope, decodeURIComponent(updateRoleMatch[1]));
+          }
 
           if (path === '/api/lgu/worklist' && request.method === 'GET') {
             return await handleLguWorklist(request, env, scope);

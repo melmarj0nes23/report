@@ -503,9 +503,20 @@ textarea {
   align-items: start;
 }
 
+.worklist-mobile-back {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .worklist-layout {
     grid-template-columns: 1fr;
+  }
+  .worklist-mobile-back {
+    display: inline-flex;
+    margin-bottom: 0.75rem;
+  }
+  .worklist-hidden-mobile {
+    display: none !important;
   }
 }
 

@@ -102,6 +102,42 @@ async function verifyClerkJwt(token: string, env: Env): Promise<JwtClaims | null
   return valid ? claims : null;
 }
 
+async function fetchClerkProfile(
+  userId: string,
+  env: Env
+): Promise<{ email: string; name: string; role?: string; lguId?: string; departmentId?: string } | null> {
+  if (!env.CLERK_SECRET_KEY) return null;
+  try {
+    const res = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, {
+      headers: { Authorization: `Bearer ${env.CLERK_SECRET_KEY}`, 'User-Agent': 'report-civictech-ph' },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) return null;
+    const user = (await res.json()) as {
+      first_name?: string;
+      last_name?: string;
+      primary_email_address_id?: string;
+      public_metadata?: { role?: string; lgu_id?: string; department_id?: string };
+      email_addresses?: Array<{ id: string; email_address: string; verification?: { status?: string } }>;
+    };
+    const verified = (user.email_addresses || []).filter((e) => e.verification?.status === 'verified');
+    const primary = verified.find((e) => e.id === user.primary_email_address_id) || verified[0] || user.email_addresses?.[0];
+    return {
+      email: (primary?.email_address || '').trim().toLowerCase(),
+      name: [user.first_name, user.last_name].filter(Boolean).join(' ').trim(),
+      role: user.public_metadata?.role?.toLowerCase(),
+      lguId: user.public_metadata?.lgu_id,
+      departmentId: user.public_metadata?.department_id,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function isAdminRole(role: string): boolean {
+  return role === 'superadmin' || role === 'admin' || role === 'mayor';
+}
+
 export async function requireLguScope(request: Request, env: Env): Promise<LguScope> {
   const authHeader = request.headers.get('Authorization') || '';
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
@@ -145,20 +181,32 @@ export async function requireLguScope(request: Request, env: Env): Promise<LguSc
 
   // 1. Check Clerk public_metadata if configured
   const meta = claims.public_metadata;
+  const rawMetaRole = (meta?.role || '').toLowerCase();
+  if (rawMetaRole === 'admin' || rawMetaRole === 'superadmin') {
+    return {
+      userId: claims.sub,
+      officerId: null,
+      name: claims.email || 'Admin',
+      email: (claims.email || '').toLowerCase(),
+      lguId: meta?.lgu_id || 'qc',
+      departmentId: meta?.department_id ?? null,
+      role: 'superadmin',
+    };
+  }
   if (meta?.lgu_id && meta?.role) {
     return {
       userId: claims.sub,
       officerId: null,
       name: claims.email || 'LGU Officer',
-      email: claims.email || '',
+      email: (claims.email || '').toLowerCase(),
       lguId: meta.lgu_id,
       departmentId: meta.department_id ?? null,
       role: (meta.role as OfficerRole) || 'officer',
     };
   }
 
-  // 2. Fallback: look up linked officer in D1 by clerk_user_id
-  const officerRow = await env.DB.prepare(
+  // 2. Look up linked officer in D1 by clerk_user_id
+  const officerByClerk = await env.DB.prepare(
     'SELECT id, name, email, lgu_id, department_id, role FROM lgu_officers WHERE clerk_user_id = ?'
   )
     .bind(claims.sub)
@@ -171,30 +219,106 @@ export async function requireLguScope(request: Request, env: Env): Promise<LguSc
       role: OfficerRole;
     }>();
 
-  if (officerRow) {
+  if (officerByClerk) {
     return {
       userId: claims.sub,
-      officerId: officerRow.id,
-      name: officerRow.name,
-      email: officerRow.email,
-      lguId: officerRow.lgu_id,
-      departmentId: officerRow.department_id,
-      role: officerRow.role,
+      officerId: officerByClerk.id,
+      name: officerByClerk.name,
+      email: officerByClerk.email,
+      lguId: officerByClerk.lgu_id,
+      departmentId: officerByClerk.department_id,
+      role: officerByClerk.role,
     };
   }
 
-  // 3. Pitch-mode default: if signed into Clerk in dev/demo without metadata yet, default to QC Mayor's Action Center
+  // 3. Resolve verified email via Clerk API and check lgu_officers or allowed_emails
+  const profile = await fetchClerkProfile(claims.sub, env);
+  const email = (profile?.email || claims.email || '').trim().toLowerCase();
+
+  if (profile?.role === 'admin' || profile?.role === 'superadmin') {
+    return {
+      userId: claims.sub,
+      officerId: null,
+      name: profile.name || email || 'Admin',
+      email,
+      lguId: profile.lguId || 'qc',
+      departmentId: profile.departmentId ?? null,
+      role: 'superadmin',
+    };
+  }
+
+  if (email) {
+    const officerByEmail = await env.DB.prepare(
+      'SELECT id, name, email, lgu_id, department_id, role FROM lgu_officers WHERE LOWER(email) = ?'
+    )
+      .bind(email)
+      .first<{
+        id: string;
+        name: string;
+        email: string;
+        lgu_id: string;
+        department_id: string | null;
+        role: OfficerRole;
+      }>();
+
+    if (officerByEmail) {
+      await env.DB.prepare('UPDATE lgu_officers SET clerk_user_id = ? WHERE id = ?')
+        .bind(claims.sub, officerByEmail.id)
+        .run();
+      return {
+        userId: claims.sub,
+        officerId: officerByEmail.id,
+        name: officerByEmail.name,
+        email: officerByEmail.email,
+        lguId: officerByEmail.lgu_id,
+        departmentId: officerByEmail.department_id,
+        role: officerByEmail.role,
+      };
+    }
+
+    const allowed = await env.DB.prepare(
+      'SELECT email, lgu_id, department_id, default_role FROM allowed_emails WHERE LOWER(email) = ?'
+    )
+      .bind(email)
+      .first<{
+        email: string;
+        lgu_id: string;
+        department_id: string | null;
+        default_role: OfficerRole;
+      }>();
+
+    if (allowed) {
+      const newId = `off-${crypto.randomUUID().slice(0, 8)}`;
+      const displayName = profile?.name || email.split('@')[0];
+      await env.DB.prepare(
+        'INSERT INTO lgu_officers (id, clerk_user_id, email, name, lgu_id, department_id, role) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      )
+        .bind(newId, claims.sub, email, displayName, allowed.lgu_id, allowed.department_id, allowed.default_role)
+        .run();
+      return {
+        userId: claims.sub,
+        officerId: newId,
+        name: displayName,
+        email,
+        lguId: allowed.lgu_id,
+        departmentId: allowed.department_id,
+        role: allowed.default_role,
+      };
+    }
+  }
+
+  // 4. Dev fallback only when explicitly enabled
   if (env.ALLOW_PITCH_ROLE_SWITCH === 'true') {
     return {
       userId: claims.sub,
       officerId: 'off-qc-mayor',
-      name: claims.email || 'QC Demo Officer',
-      email: claims.email || 'demo@quezoncity.gov.ph',
+      name: profile?.name || email || 'QC Mayor’s Action Center',
+      email: email || 'mayor.office@quezoncity.gov.ph',
       lguId: 'qc',
       departmentId: null,
       role: 'mayor',
     };
   }
 
-  throw new RequestError('Your account is not assigned to an LGU or department yet.', 403);
+  throw new RequestError('Your email is not on the LGU allowlist. Contact an administrator.', 403);
 }
