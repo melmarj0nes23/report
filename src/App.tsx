@@ -95,7 +95,7 @@ export function App() {
             />
           </button>
 
-          <nav className="site-nav" aria-label="Main navigation">
+          <nav className={`site-nav ${!isSignedIn ? 'site-nav--guest' : ''}`} aria-label="Main navigation">
             <button
               type="button"
               className={`site-nav-link ${route.page === 'report' ? 'active' : ''}`}
