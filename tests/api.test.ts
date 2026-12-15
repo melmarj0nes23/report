@@ -24,10 +24,10 @@ test('upload HMAC token signs and verifies valid payload', async () => {
   assert.equal(tampered, null);
 });
 
-test('image validation enforces 2MB and WebP/JPEG/PNG types', () => {
-  assert.doesNotThrow(() => validateImageUpload('image/webp', 150_000));
+test('image validation enforces 250KB and WebP/JPEG/PNG types', () => {
+  assert.doesNotThrow(() => validateImageUpload('image/webp', 240_000));
   assert.throws(() => validateImageUpload('image/gif', 50_000));
-  assert.throws(() => validateImageUpload('image/webp', 3 * 1024 * 1024));
+  assert.throws(() => validateImageUpload('image/webp', 260_000));
 });
 
 test('video validation enforces 25MB and 15s duration caps', () => {

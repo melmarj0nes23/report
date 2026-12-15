@@ -14,12 +14,13 @@ export interface ValidatedVideoResult {
   previewUrl: string;
 }
 
-export async function compressImageToWebP(
-  file: File,
-  maxDimension = 1600,
-  quality = 0.8
-): Promise<CompressedImageResult> {
-  const bitmap = await createImageBitmap(file);
+export const MAX_IMAGE_TARGET_BYTES = 250 * 1024; // 250 KB hard cap
+
+async function encodeCanvas(
+  bitmap: ImageBitmap,
+  maxDimension: number,
+  quality: number
+): Promise<Blob> {
   const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
@@ -30,22 +31,48 @@ export async function compressImageToWebP(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context is unavailable.');
   ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
 
   const webpBlob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob((b) => resolve(b), 'image/webp', quality)
   );
+  if (webpBlob && webpBlob.type === 'image/webp') return webpBlob;
 
-  const blob =
-    webpBlob && webpBlob.type === 'image/webp'
-      ? webpBlob
-      : await new Promise<Blob>((resolve, reject) =>
-          canvas.toBlob(
-            (b) => (b ? resolve(b) : reject(new Error('Failed to encode image.'))),
-            'image/jpeg',
-            quality
-          )
-        );
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Failed to encode image.'))),
+      'image/jpeg',
+      quality
+    )
+  );
+}
+
+export async function compressImageToWebP(
+  file: File,
+  maxBytes = MAX_IMAGE_TARGET_BYTES
+): Promise<CompressedImageResult> {
+  const bitmap = await createImageBitmap(file);
+  const attempts: Array<{ dim: number; q: number }> = [
+    { dim: 1400, q: 0.78 },
+    { dim: 1400, q: 0.62 },
+    { dim: 1080, q: 0.55 },
+    { dim: 880, q: 0.48 },
+    { dim: 720, q: 0.42 },
+    { dim: 560, q: 0.36 },
+  ];
+
+  let blob: Blob | null = null;
+  try {
+    for (const { dim, q } of attempts) {
+      blob = await encodeCanvas(bitmap, dim, q);
+      if (blob.size <= maxBytes) break;
+    }
+  } finally {
+    bitmap.close();
+  }
+
+  if (!blob || blob.size > maxBytes) {
+    throw new Error('Could not compress image under 250 KB. Please choose a smaller photo.');
+  }
 
   return {
     blob,

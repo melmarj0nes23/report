@@ -81,7 +81,7 @@ export async function handleCreateUploadToken(request: Request, env: Env, ip: st
       r2Key,
       mediaType,
       mimeType,
-      maxBytes: mediaType === 'image' ? 2 * 1024 * 1024 : 25 * 1024 * 1024,
+      maxBytes: mediaType === 'image' ? 250 * 1024 : 25 * 1024 * 1024,
       exp: Date.now() + 10 * 60 * 1000,
     },
     secret

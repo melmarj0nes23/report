@@ -1,7 +1,7 @@
 import type { Env } from './types';
 import { RequestError, verifyUploadToken } from './security';
 
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB (WebP client-compressed images are ~80-250 KB)
+const MAX_IMAGE_BYTES = 250 * 1024; // 250 KB hard cap for compressed WebP photos
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png']);
@@ -12,7 +12,7 @@ export function validateImageUpload(mimeType: string, sizeBytes: number): void {
     throw new RequestError('Unsupported image format. Please upload WebP, JPEG, or PNG.', 400);
   }
   if (sizeBytes <= 0 || sizeBytes > MAX_IMAGE_BYTES) {
-    throw new RequestError('Image must be under 2 MB after compression.', 400);
+    throw new RequestError('Image must be 250 KB or smaller after compression.', 400);
   }
 }
 
