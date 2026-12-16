@@ -5,6 +5,7 @@ export type TicketCategory =
   | 'drainage'
   | 'illegal_dumping'
   | 'traffic_signage'
+  | 'sidewalk_hazard'
   | 'other';
 
 export type TicketStatus = 'submitted' | 'assigned' | 'in_progress' | 'resolved';
@@ -106,7 +107,8 @@ export const CATEGORIES: Array<{ id: TicketCategory; label: string; hint: string
   { id: 'drainage', label: 'Clogged Drainage', hint: 'Blocked inlets, canals, or flooding' },
   { id: 'illegal_dumping', label: 'Illegal Dumping', hint: 'Dumped debris or waste piles' },
   { id: 'traffic_signage', label: 'Traffic / Signage', hint: 'Damaged signs or faded markings' },
-  { id: 'other', label: 'Other Civic Issue', hint: 'Sidewalks, hazards, or parks' },
+  { id: 'sidewalk_hazard', label: 'Sidewalk / Manhole', hint: 'Broken walkways or open manholes' },
+  { id: 'other', label: 'Other Civic Issue', hint: 'Trees, parks, or other hazards' },
 ];
 
 export function categoryLabel(cat: string): string {

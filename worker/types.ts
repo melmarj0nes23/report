@@ -21,6 +21,7 @@ export type TicketCategory =
   | 'drainage'
   | 'illegal_dumping'
   | 'traffic_signage'
+  | 'sidewalk_hazard'
   | 'other';
 
 export type TicketStatus = 'submitted' | 'assigned' | 'in_progress' | 'resolved';

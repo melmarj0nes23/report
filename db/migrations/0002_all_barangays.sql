@@ -1,5 +1,9 @@
 -- Full official barangay lists for Quezon City (142) and Baguio City (128)
 
+INSERT OR IGNORE INTO lgus (id, name, short_code, center_lat, center_lng, default_zoom, video_retention_days, sla_hours_default) VALUES
+  ('qc', 'Quezon City', 'QC', 14.6760, 121.0437, 13, 14, 48),
+  ('baguio', 'Baguio City', 'BAG', 16.4023, 120.5960, 14, 14, 48);
+
 INSERT OR IGNORE INTO barangays (id, lgu_id, name, district, lat, lng) VALUES
   ('qc-alicia', 'qc', 'Alicia', 'District 1', 14.634, 121.007),
   ('qc-bagong-pag-asa', 'qc', 'Bagong Pag-asa', 'District 1', 14.638, 121.007),

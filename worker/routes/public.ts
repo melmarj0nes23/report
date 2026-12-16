@@ -9,6 +9,7 @@ const CATEGORY_TO_DEPT_CODE: Record<TicketCategory, Record<string, string>> = {
   streetlight: { qc: 'ENG', baguio: 'CEO' },
   drainage: { qc: 'ENG', baguio: 'CEO' },
   traffic_signage: { qc: 'TTMD', baguio: 'POSD' },
+  sidewalk_hazard: { qc: 'ENG', baguio: 'CEO' },
   other: { qc: 'DPS', baguio: 'GSO' },
 };
 
@@ -204,7 +205,7 @@ export async function handleCreateTicket(request: Request, env: Env, ip: string)
 
   await env.DB.prepare(
     `INSERT INTO ticket_events (id, ticket_id, actor_type, actor_name, event_type, note)
-     VALUES (?, ?, 'citizen', 'Citizen Reporter', 'created', 'Report submitted via report.civictech.ph')`
+     VALUES (?, ?, 'citizen', 'Citizen Reporter', 'created', 'Report submitted via CivicTech Service')`
   )
     .bind(crypto.randomUUID(), ticketId)
     .run();

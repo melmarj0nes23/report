@@ -1,4 +1,4 @@
--- report.civictech.ph initial D1 schema
+-- CivicTech Service initial D1 schema
 
 CREATE TABLE IF NOT EXISTS lgus (
   id TEXT PRIMARY KEY,
@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     'drainage',
     'illegal_dumping',
     'traffic_signage',
+    'sidewalk_hazard',
     'other'
   )),
   description TEXT NOT NULL,

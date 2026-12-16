@@ -117,14 +117,14 @@ INSERT OR IGNORE INTO ticket_media (id, ticket_id, role, media_type, r2_key, pub
 
 -- Sample audit events
 INSERT OR IGNORE INTO ticket_events (id, ticket_id, actor_type, actor_name, event_type, note, created_at) VALUES
-  ('e-qc-01-1', 't-qc-01', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via report.civictech.ph', datetime('now', '-5 hours')),
-  ('e-qc-02-1', 't-qc-02', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via report.civictech.ph', datetime('now', '-30 hours')),
+  ('e-qc-01-1', 't-qc-01', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via CivicTech Service', datetime('now', '-5 hours')),
+  ('e-qc-02-1', 't-qc-02', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via CivicTech Service', datetime('now', '-30 hours')),
   ('e-qc-02-2', 't-qc-02', 'officer', 'QC Mayor''s Action Center', 'assigned', 'Assigned to Engr. Carlo Mendoza (City Engineering)', datetime('now', '-24 hours')),
   ('e-qc-02-3', 't-qc-02', 'officer', 'Engr. Carlo Mendoza', 'status_changed', 'Patching crew dispatched with cold-mix asphalt.', datetime('now', '-10 hours')),
-  ('e-qc-04-1', 't-qc-04', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via report.civictech.ph', datetime('now', '-5 days')),
+  ('e-qc-04-1', 't-qc-04', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via CivicTech Service', datetime('now', '-5 days')),
   ('e-qc-04-2', 't-qc-04', 'officer', 'Engr. Carlo Mendoza', 'resolved', 'Replaced 3 faulty LED drivers and verified illumination.', datetime('now', '-3 days')),
-  ('e-bag-01-1', 't-bag-01', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via report.civictech.ph', datetime('now', '-3 hours')),
-  ('e-bag-02-1', 't-bag-02', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via report.civictech.ph', datetime('now', '-52 hours')),
+  ('e-bag-01-1', 't-bag-01', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via CivicTech Service', datetime('now', '-3 hours')),
+  ('e-bag-02-1', 't-bag-02', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via CivicTech Service', datetime('now', '-52 hours')),
   ('e-bag-02-2', 't-bag-02', 'officer', 'Baguio City Mayor''s Office', 'assigned', 'Assigned to Engr. Dante Aquino (CEO)', datetime('now', '-38 hours')),
-  ('e-bag-04-1', 't-bag-04', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via report.civictech.ph', datetime('now', '-6 days')),
+  ('e-bag-04-1', 't-bag-04', 'citizen', 'Citizen Reporter', 'created', 'Report submitted via CivicTech Service', datetime('now', '-6 days')),
   ('e-bag-04-2', 't-bag-04', 'officer', 'Engr. Dante Aquino', 'resolved', 'Cleared silt & debris from drainage canal; flow restored.', datetime('now', '-4 days'));

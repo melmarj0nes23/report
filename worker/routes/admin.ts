@@ -134,7 +134,7 @@ export async function handleUpdateRole(
       headers: {
         Authorization: `Bearer ${env.CLERK_SECRET_KEY}`,
         'Content-Type': 'application/json',
-        'User-Agent': 'report-civictech-ph',
+        'User-Agent': 'civictech-service',
       },
       body: JSON.stringify({
         public_metadata: {

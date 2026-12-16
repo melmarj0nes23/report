@@ -22,6 +22,7 @@ import {
 import { compressImageToWebP, formatBytes, type CompressedImageResult } from '../lib/mediaCompress';
 import { MapPinPicker } from '../components/MapPinPicker';
 import { StatusTimeline } from '../components/StatusTimeline';
+import { ImageLightbox } from '../components/ImageLightbox';
 
 interface WorklistPageProps {
   config: PublicConfig;
@@ -50,6 +51,7 @@ export function WorklistPage({ config, demoOfficerId, initialBarangayFilter }: W
   const [resolutionNote, setResolutionNote] = useState('');
   const [proofPhoto, setProofPhoto] = useState<CompressedImageResult | null>(null);
   const [saving, setSaving] = useState(false);
+  const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
 
   const scopedBarangays = useMemo(
     () => config.barangays.filter((b) => !scope || b.lgu_id === scope.lguId),
@@ -346,7 +348,17 @@ export function WorklistPage({ config, demoOfficerId, initialBarangayFilter }: W
                       {m.media_type === 'video' ? (
                         <video src={m.public_url} controls style={{ width: '100%', maxHeight: '180px', display: 'block' }} />
                       ) : (
-                        <img src={m.public_url} alt={m.role} style={{ width: '100%', height: '140px', objectFit: 'cover', display: 'block' }} />
+                        <img
+                          src={m.public_url}
+                          alt={m.role}
+                          onClick={() =>
+                            setLightbox({
+                              src: m.public_url,
+                              caption: m.role === 'resolution_proof' ? 'Resolution Proof' : 'Citizen Evidence',
+                            })
+                          }
+                          style={{ width: '100%', height: '140px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
+                        />
                       )}
                       <div style={{ padding: '0.25rem 0.45rem', fontSize: '0.72rem', fontWeight: 700, background: m.role === 'resolution_proof' ? '#dcfce7' : '#f8fafc', color: m.role === 'resolution_proof' ? '#15803d' : 'var(--text-muted)' }}>
                         {m.role === 'resolution_proof' ? 'Resolution Proof' : 'Citizen Evidence'}
@@ -473,6 +485,11 @@ export function WorklistPage({ config, demoOfficerId, initialBarangayFilter }: W
           )}
         </div>
       </div>
+      <ImageLightbox
+        src={lightbox?.src || null}
+        caption={lightbox?.caption}
+        onClose={() => setLightbox(null)}
+      />
     </div>
   );
 }

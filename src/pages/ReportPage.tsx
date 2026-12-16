@@ -25,6 +25,7 @@ import { findNearestBarangay, getCurrentPosition } from '../lib/geo';
 import { submitTicket, uploadMediaFile } from '../lib/api';
 import { MapPinPicker } from '../components/MapPinPicker';
 import { TurnstileWidget } from '../components/TurnstileWidget';
+import { ImageLightbox } from '../components/ImageLightbox';
 
 interface ReportPageProps {
   config: PublicConfig;
@@ -56,6 +57,7 @@ export function ReportPage({ config, onTrackCode }: ReportPageProps) {
   const [error, setError] = useState('');
   const [createdTicket, setCreatedTicket] = useState<{ ticketCode: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
 
   function handleLguChange(nextLguId: string) {
     setLguId(nextLguId);
@@ -341,7 +343,12 @@ export function ReportPage({ config, onTrackCode }: ReportPageProps) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.6rem', marginBottom: '0.6rem' }}>
               {photos.map((p, idx) => (
                 <div key={p.previewUrl} style={{ position: 'relative', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--border)' }}>
-                  <img src={p.previewUrl} alt={`Evidence ${idx + 1}`} style={{ width: '100%', height: '105px', objectFit: 'cover', display: 'block' }} />
+                  <img
+                    src={p.previewUrl}
+                    alt={`Evidence ${idx + 1}`}
+                    onClick={() => setLightbox({ src: p.previewUrl, caption: `Evidence Photo ${idx + 1}` })}
+                    style={{ width: '100%', height: '105px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
+                  />
                   <div style={{ padding: '0.25rem 0.4rem', fontSize: '0.7rem', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span title="Client-side WebP compression">
                       {formatBytes(p.originalBytes)} → <strong>{formatBytes(p.compressedBytes)}</strong>
@@ -506,6 +513,12 @@ export function ReportPage({ config, onTrackCode }: ReportPageProps) {
           </button>
         </div>
       </form>
+
+      <ImageLightbox
+        src={lightbox?.src || null}
+        caption={lightbox?.caption}
+        onClose={() => setLightbox(null)}
+      />
     </div>
   );
 }

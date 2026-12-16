@@ -10,11 +10,13 @@ import {
 } from '../lib/types';
 import { StatusTimeline } from '../components/StatusTimeline';
 import { MapPinPicker } from '../components/MapPinPicker';
+import { ImageLightbox } from '../components/ImageLightbox';
 
 export function TrackPage({ initialCode }: { initialCode?: string }) {
   const [query, setQuery] = useState(initialCode || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
   const [data, setData] = useState<{
     ticket: TicketRecord;
     media: TicketMedia[];
@@ -127,7 +129,12 @@ export function TrackPage({ initialCode }: { initialCode?: string }) {
                         <video src={m.public_url} controls style={{ width: '100%', maxHeight: '220px', display: 'block' }} />
                       )
                     ) : (
-                      <img src={m.public_url} alt="Citizen evidence" style={{ width: '100%', height: '190px', objectFit: 'cover', display: 'block' }} />
+                      <img
+                        src={m.public_url}
+                        alt="Citizen evidence"
+                        onClick={() => setLightbox({ src: m.public_url, caption: 'Citizen Evidence' })}
+                        style={{ width: '100%', height: '190px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
+                      />
                     )}
                     <div style={{ padding: '0.35rem 0.5rem', fontSize: '0.74rem', fontWeight: 600, background: '#f8fafc' }}>
                       Citizen Evidence
@@ -136,7 +143,12 @@ export function TrackPage({ initialCode }: { initialCode?: string }) {
                 ))}
                 {proofMedia.map((m) => (
                   <div key={m.id} style={{ border: '1.5px solid #16a34a', borderRadius: '8px', overflow: 'hidden' }}>
-                    <img src={m.public_url} alt="Resolution proof" style={{ width: '100%', height: '190px', objectFit: 'cover', display: 'block' }} />
+                    <img
+                      src={m.public_url}
+                      alt="Resolution proof"
+                      onClick={() => setLightbox({ src: m.public_url, caption: 'LGU Proof of Repair' })}
+                      style={{ width: '100%', height: '190px', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
+                    />
                     <div style={{ padding: '0.35rem 0.5rem', fontSize: '0.74rem', fontWeight: 700, background: '#dcfce7', color: '#15803d' }}>
                       LGU Proof of Repair
                     </div>
@@ -151,6 +163,12 @@ export function TrackPage({ initialCode }: { initialCode?: string }) {
           </div>
         </div>
       )}
+
+      <ImageLightbox
+        src={lightbox?.src || null}
+        caption={lightbox?.caption}
+        onClose={() => setLightbox(null)}
+      />
     </div>
   );
 }

@@ -48,7 +48,7 @@ async function getJwks(issuer: string, refresh = false): Promise<JwkKey[]> {
     return cachedJwks.keys;
   }
   const res = await fetch(`${issuer}/.well-known/jwks.json`, {
-    headers: { 'User-Agent': 'report-civictech-ph' },
+    headers: { 'User-Agent': 'civictech-service' },
     signal: AbortSignal.timeout(8_000),
   });
   if (!res.ok) throw new Error('Clerk signing keys are unavailable.');
@@ -109,7 +109,7 @@ async function fetchClerkProfile(
   if (!env.CLERK_SECRET_KEY) return null;
   try {
     const res = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, {
-      headers: { Authorization: `Bearer ${env.CLERK_SECRET_KEY}`, 'User-Agent': 'report-civictech-ph' },
+      headers: { Authorization: `Bearer ${env.CLERK_SECRET_KEY}`, 'User-Agent': 'civictech-service' },
       signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return null;

@@ -36,8 +36,8 @@
     "crons": ["0 3 * * *"]
   },
   "vars": {
-    "SITE_URL": "https://report.civictech.ph",
-    "CLERK_AUTHORIZED_PARTIES": "https://report.civictech.ph,http://127.0.0.1:5165,http://localhost:5165"
+    "SITE_URL": "https://service.civictech.ph",
+    "CLERK_AUTHORIZED_PARTIES": "https://service.civictech.ph,http://127.0.0.1:5165,http://localhost:5165"
   },
   "ratelimits": [
     {

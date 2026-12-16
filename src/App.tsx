@@ -192,7 +192,7 @@ export function App() {
 
         {!config && !configError && (
           <div className="container-narrow">
-            <div className="card">Loading report.civictech.ph…</div>
+            <div className="card">Loading CivicTech Service…</div>
           </div>
         )}
 
